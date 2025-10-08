@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LZX的个人网站</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="site-title">
+                <i class="fas fa-user-circle"></i>
+                LZX的个人网站
+            </h1>
+            <nav class="nav">
+                <button class="nav-btn active" data-section="about">
+                    <i class="fas fa-user"></i>
+                    个人介绍
+                </button>
+                <button class="nav-btn" data-section="friends">
+                    <i class="fas fa-users"></i>
+                    My Friends & Classmates
+                </button>
+            </nav>
+        </header>
+
+        <main class="main">
+            <!-- 个人介绍部分 -->
+            <section id="about" class="section active">
+                <div class="section-header">
+                    <h2>个人介绍</h2>
+                    <button class="edit-btn" onclick="editAbout()">
+                        <i class="fas fa-edit"></i>
+                        编辑
+                    </button>
+                </div>
+                <div class="content-area">
+                    <div id="about-content" class="markdown-content">
+                        <h3>欢迎来到我的个人网站！</h3>
+                        <p>这里是我的个人介绍，你可以点击编辑按钮来修改内容。</p>
+                        <p>支持完整的Markdown语法，包括：</p>
+                        <ul>
+                            <li><strong>粗体文字</strong></li>
+                            <li><em>斜体文字</em></li>
+                            <li><code>代码块</code></li>
+                            <li>链接和图片</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 朋友留言板部分 -->
+            <section id="friends" class="section">
+                <div class="section-header">
+                    <h2>My Friends & Classmates</h2>
+                    <button class="add-btn" onclick="showAddPost()">
+                        <i class="fas fa-plus"></i>
+                        发布新帖子
+                    </button>
+                </div>
+                <div class="posts-container" id="posts-container">
+                    <!-- 帖子将在这里动态加载 -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 编辑个人介绍模态框 -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑个人介绍</h3>
+                <button class="close-btn" onclick="closeModal('edit-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="admin-password">管理员密码:</label>
+                    <input type="password" id="admin-password" placeholder="请输入密码">
+                </div>
+                <div class="form-group">
+                    <label for="about-editor">内容 (支持Markdown):</label>
+                    <textarea id="about-editor" placeholder="在这里输入你的个人介绍..."></textarea>
+                </div>
+                <div class="image-upload">
+                    <label for="about-image">插入图片:</label>
+                    <input type="file" id="about-image" accept="image/*" onchange="insertImage('about-editor', this)">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('edit-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveAbout()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加帖子模态框 -->
+    <div id="add-post-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>发布新帖子</h3>
+                <button class="close-btn" onclick="closeModal('add-post-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="post-author">你的名字:</label>
+                    <input type="text" id="post-author" placeholder="请输入你的名字">
+                </div>
+                <div class="form-group">
+                    <label for="post-password">设置密码 (用于后续编辑):</label>
+                    <input type="password" id="post-password" placeholder="设置一个密码来保护你的帖子">
+                </div>
+                <div class="form-group">
+                    <label for="post-avatar">选择头像:</label>
+                    <input type="file" id="post-avatar" accept="image/*" onchange="previewAvatar(this)">
+                    <div class="avatar-preview" id="avatar-preview"></div>
+                </div>
+                <div class="form-group">
+                    <label for="post-title">标题:</label>
+                    <input type="text" id="post-title" placeholder="请输入帖子标题">
+                </div>
+                <div class="form-group">
+                    <label for="post-content">内容 (支持Markdown):</label>
+                    <textarea id="post-content" placeholder="在这里输入你的内容..."></textarea>
+                </div>
+                <div class="image-upload">
+                    <label for="post-image">插入图片:</label>
+                    <input type="file" id="post-image" accept="image/*" onchange="insertImage('post-content', this)">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('add-post-modal')">取消</button>
+                <button class="btn btn-primary" onclick="addPost()">发布</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 查看帖子模态框 -->
+    <div id="view-post-modal" class="modal">
+        <div class="modal-content large">
+            <div class="modal-header">
+                <h3 id="view-post-title"></h3>
+                <div class="post-actions">
+                    <button class="btn btn-small" onclick="editPost()" id="edit-post-btn">
+                        <i class="fas fa-edit"></i>
+                        编辑
+                    </button>
+                    <button class="btn btn-small btn-danger" onclick="deletePost()" id="delete-post-btn">
+                        <i class="fas fa-trash"></i>
+                        删除
+                    </button>
+                    <button class="close-btn" onclick="closeModal('view-post-modal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="post-meta">
+                    <div class="post-author-info">
+                        <img id="view-post-avatar" class="author-avatar" src="" alt="">
+                        <span id="view-post-author"></span>
+                    </div>
+                    <span id="view-post-date"></span>
+                </div>
+                <div id="view-post-content" class="markdown-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑帖子模态框 -->
+    <div id="edit-post-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>编辑帖子</h3>
+                <button class="close-btn" onclick="closeModal('edit-post-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="edit-post-password">请输入密码:</label>
+                    <input type="password" id="edit-post-password" placeholder="请输入设置的密码">
+                </div>
+                <div class="form-group">
+                    <label for="edit-post-avatar">更换头像:</label>
+                    <input type="file" id="edit-post-avatar" accept="image/*" onchange="previewEditAvatar(this)">
+                    <div class="avatar-preview" id="edit-avatar-preview"></div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-post-title">标题:</label>
+                    <input type="text" id="edit-post-title">
+                </div>
+                <div class="form-group">
+                    <label for="edit-post-content">内容 (支持Markdown):</label>
+                    <textarea id="edit-post-content"></textarea>
+                </div>
+                <div class="image-upload">
+                    <label for="edit-post-image">插入图片:</label>
+                    <input type="file" id="edit-post-image" accept="image/*" onchange="insertImage('edit-post-content', this)">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('edit-post-modal')">取消</button>
+                <button class="btn btn-primary" onclick="saveEditPost()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>""
